@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thử Thách Tiết Kiệm 365 Ngày | 66.795.000đ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn mượt mà */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .qr-loading {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Thông báo Toast (Thay thế alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-200">
+                    <i data-lucide="piggy-bank" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Tiết Kiệm 365 Ngày</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">01/12/2026 – 30/11/2027 • Mục tiêu 66.795.000đ</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="downloadICS()" class="inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition cursor-pointer border border-emerald-200" title="Tải file nhắc nhở lịch hàng ngày lúc 20:00">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Tải Lịch Nhắc (.ics)</span>
+                    <span class="md:hidden">Nhắc Lịch</span>
+                </button>
+                <button onclick="openSettingsModal()" class="inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                    <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Cấu Hình VietQR</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Dashboard Tổng Quan -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Card Hôm Nay (Nổi bật) -->
+            <div class="lg:col-span-5 bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 rounded-2xl p-6 text-white shadow-lg shadow-emerald-900/10 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-36 h-36 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -left-8 -bottom-8 w-32 h-32 bg-teal-400/10 rounded-full blur-xl pointer-events-none"></div>
+                
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span id="today-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                            <span id="today-date-label">Hôm nay: 01/12/2026</span>
+                        </span>
+                        <span id="today-day-number" class="text-xs font-bold uppercase tracking-wider bg-emerald-950/40 px-3 py-1 rounded-full text-emerald-100">
+                            Ngày 1 / 365
+                        </span>
+                    </div>
+
+                    <p class="text-emerald-100 text-sm font-medium">Số tiền cần tiết kiệm hôm nay</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <h2 id="today-amount" class="text-4xl sm:text-5xl font-extrabold tracking-tight">1.000đ</h2>
+                    </div>
+                    <p id="today-status-text" class="text-xs text-emerald-100/90 mt-2 flex items-center gap-1.5">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span>Chưa hoàn thành giao dịch hôm nay</span>
+                    </p>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-white/15 flex flex-col sm:flex-row gap-3">
+                    <button id="btn-complete-today" onclick="toggleTodayComplete()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white text-emerald-800 font-bold text-sm hover:bg-emerald-50 active:scale-[0.99] transition shadow-md cursor-pointer">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        <span>Đánh dấu hoàn thành</span>
+                    </button>
+                    <button id="btn-qr-today" onclick="openQRForToday()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-950/50 hover:bg-emerald-950/70 text-white font-semibold text-sm border border-white/20 transition cursor-pointer">
+                        <i data-lucide="scan-line" class="w-5 h-5"></i>
+                        <span>Quét VietQR</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card Thống Kê Tiến Độ & Cấu Hình Nhanh -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i>
+                            Tiến độ tích lũy 365 ngày
+                        </h3>
+                        <span id="progress-percent" class="text-sm font-extrabold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">0.00%</span>
+                    </div>
+
+                    <!-- Thanh Progress -->
+                    <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/60 my-3">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-4">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-xs text-slate-500 font-medium">Đã tiết kiệm</p>
+                            <p id="stat-saved-amount" class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-0.5">0đ</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-xs text-slate-500 font-medium">Mục tiêu tổng</p>
+                            <p class="text-lg sm:text-xl font-extrabold text-slate-800 mt-0.5">66.795.000đ</p>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-xs text-slate-500 font-medium">Số ngày hoàn thành</p>
+                            <p class="text-lg sm:text-xl font-extrabold text-slate-800 mt-0.5"><span id="stat-completed-days">0</span> <span class="text-xs font-normal text-slate-500">/ 365 ngày</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thông tin tài khoản nhận hiện tại -->
+                <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="landmark" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-xs">
+                            <p class="text-slate-500">Tài khoản nhận tiết kiệm (VietQR):</p>
+                            <p id="bank-summary-text" class="font-semibold text-slate-800 mt-0.5">Chưa cấu hình tài khoản — Nhấn "Cấu Hình VietQR" để tạo mã tự động</p>
+                        </div>
+                    </div>
+                    <button onclick="openSettingsModal()" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 underline shrink-0 self-start sm:self-center cursor-pointer">
+                        Chỉnh sửa
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Điều hướng Tabs: Lịch trình 365 ngày vs Hướng dẫn tự động hóa -->
+        <div class="border-b border-slate-200 flex items-center justify-between flex-wrap gap-3">
+            <nav class="flex gap-2" aria-label="Tabs">
+                <button id="tab-btn-schedule" onclick="switchTab('schedule')" class="px-4 py-3 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-2 cursor-pointer transition">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    <span>Lịch Trình 365 Ngày</span>
+                </button>
+                <button id="tab-btn-automation" onclick="switchTab('automation')" class="px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 cursor-pointer transition">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                    <span>Tự Động Hóa & Nhắc Nhở</span>
+                </button>
+            </nav>
+
+            <!-- Nút reset dữ liệu (ẩn tinh tế) -->
+            <button onclick="confirmResetProgress()" class="text-xs text-slate-400 hover:text-rose-600 transition px-2 py-1 cursor-pointer">
+                Đặt lại tiến độ
+            </button>
+        </div>
+
+        <!-- TAB 1: LỊCH TRÌNH 365 NGÀY -->
+        <div id="tab-content-schedule" class="space-y-4">
+            <!-- Thanh công cụ lọc & tìm kiếm -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+                <!-- Bộ lọc trạng thái -->
+                <div class="flex flex-wrap gap-1.5" id="filter-buttons">
+                    <button data-filter="all" onclick="setFilter('all')" class="filter-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white transition cursor-pointer">
+                        Tất cả (365)
+                    </button>
+                    <button data-filter="uncompleted" onclick="setFilter('uncompleted')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+                        Chưa hoàn thành
+                    </button>
+                    <button data-filter="completed" onclick="setFilter('completed')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+                        Đã hoàn thành
+                    </button>
+                    <button data-filter="current_month" onclick="setFilter('current_month')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+                        Tháng hiện tại
+                    </button>
+                </div>
+
+                <!-- Ô tìm kiếm theo ngày / số thứ tự -->
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Tìm ngày (vd: 15/12, Ngày 100)..." class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- Grid danh sách 365 ngày -->
+            <div id="days-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
+                <!-- Các thẻ ngày sẽ được render bằng JS -->
+            </div>
+
+            <!-- Thông báo khi không tìm thấy kết quả -->
+            <div id="empty-state" class="hidden bg-white rounded-2xl p-10 text-center border border-slate-200">
+                <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="search-x" class="w-6 h-6"></i>
+                </div>
+                <h4 class="font-semibold text-slate-800">Không tìm thấy ngày phù hợp</h4>
+                <p class="text-xs text-slate-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc chọn bộ lọc khác.</p>
+            </div>
+        </div>
+
+        <!-- TAB 2: HƯỚNG DẪN TỰ ĐỘNG HÓA & NHẮC NHỞ -->
+        <div id="tab-content-automation" class="hidden space-y-6">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-emerald-950 text-base">Nhắc nhở thông minh hàng ngày lúc 20:00</h3>
+                        <p class="text-xs sm:text-sm text-emerald-800 mt-1">Tải file lịch chuẩn quốc tế <code>.ics</code> để thêm toàn bộ 365 sự kiện kèm số tiền cụ thể từng ngày vào Google Calendar, Apple Calendar hoặc Outlook.</p>
+                    </div>
+                </div>
+                <button onclick="downloadICS()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition shrink-0 inline-flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Tải file lịch .ics ngay</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Giải pháp 1 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">1</span>
+                        <h4 class="font-bold text-slate-900">Hũ Tiết Kiệm Tự Động (Timo, Cake, TPBank)</h4>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Các ngân hàng số tại Việt Nam có tính năng <strong>Tiết kiệm tự động (Auto Save)</strong> hoặc <strong>Hũ tiền (Money Pot)</strong>:
+                    </p>
+                    <ul class="text-xs sm:text-sm text-slate-600 space-y-2 list-disc pl-5">
+                        <li><strong>Timo Digital Bank:</strong> Vào mục <em>Goal Save</em> -> Chọn thiết lập trích tiền tự động hàng ngày/tuần từ tài khoản Spend Account sang hũ tiết kiệm.</li>
+                        <li><strong>Cake by VPBank / TPBank LiveBank:</strong> Hỗ trợ tính năng <em>Tiết kiệm tự động</em> hoặc <em>Làm tròn giao dịch</em> để tích lũy đều đặn.</li>
+                        <li><strong>Mẹo thực tế:</strong> Vì số tiền tăng 1.000đ mỗi ngày (tuần 1 cần 28k, tháng 1 cần 496k...), bạn có thể đặt lệnh chuyển định kỳ hàng tuần hoặc quét mã VietQR ngay trên web này chỉ mất 3 giây mỗi tối!</li>
+                    </ul>
+                </div>
+
+                <!-- Giải pháp 2 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 font-bold text-sm flex items-center justify-center">2</span>
+                        <h4 class="font-bold text-slate-900">Lệnh Chuyển Tiền Định Kỳ Trên App Ngân Hàng</h4>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Hầu hết các ngân hàng lớn (Vietcombank, Techcombank, MB Bank, BIDV, ACB) đều hỗ trợ <strong>Chuyển tiền theo lịch (Scheduled Transfer)</strong>:
+                    </p>
+                    <ul class="text-xs sm:text-sm text-slate-600 space-y-2 list-disc pl-5">
+                        <li>Mở app ngân hàng chính -> Chọn <strong>Chuyển tiền</strong> -> Tìm mục <strong>Đặt lịch chuyển tiền / Chuyển tiền định kỳ</strong>.</li>
+                        <li>Đặt lịch chuyển cố định hàng tháng (trung bình <strong>5.566.000đ/tháng</strong>) sang tài khoản tiết kiệm riêng biệt để đảm bảo chắc chắn đạt mốc <strong>66.795.000đ</strong> sau 1 năm mà không sợ quên.</li>
+                    </ul>
+                </div>
+
+                <!-- Giải pháp 3 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 font-bold text-sm flex items-center justify-center">3</span>
+                        <h4 class="font-bold text-slate-900">Tự Động Hóa Bằng iOS Shortcuts (iPhone)</h4>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Nếu dùng iPhone, bạn có thể tạo tự động hóa mở thẳng trang web này + mở app ngân hàng vào đúng 20:00 mỗi tối:
+                    </p>
+                    <ol class="text-xs sm:text-sm text-slate-600 space-y-1.5 list-decimal pl-5">
+                        <li>Mở ứng dụng <strong>Phím tắt (Shortcuts)</strong> -> Chọn tab <strong>Tự động hóa (Automation)</strong> -> Nhấn <strong>+</strong>.</li>
+                        <li>Chọn <strong>Thời gian trong ngày (Time of Day)</strong> -> Đặt <strong>20:00</strong>, lặp lại <strong>Hàng ngày</strong>, chọn <em>Chạy ngay lập tức</em>.</li>
+                        <li>Thêm hành động <strong>Mở URL (Open URLs)</strong> dán link trang web này để xem số tiền hôm nay và nhấn nút <strong>Quét VietQR</strong> chuyển ngay.</li>
+                    </ol>
+                </div>
+
+                <!-- Giải pháp 4 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">4</span>
+                        <h4 class="font-bold text-slate-900">Nhắc Nhở Qua Telegram / Email (Google Apps Script)</h4>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Dành cho người thích tự động hóa nâng cao: Bạn có thể dùng <strong>Google Apps Script</strong> miễn phí chạy lúc 20:00 hàng ngày để tự động tính số ngày từ <code>01/12/2026</code> và gửi tin nhắn kèm link ảnh VietQR trực tiếp vào Telegram của bạn!
+                    </p>
+                    <div class="bg-slate-900 text-slate-200 p-3 rounded-xl text-xs font-mono overflow-x-auto">
+                        const day = Math.floor((new Date() - new Date('2026-12-01'))/86400000) + 1;<br>
+                        const amount = day * 1000;<br>
+                        const qr = `https://img.vietqr.io/image/MB-STK-compact2.png?amount=${amount}`;
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Kế hoạch tiết kiệm 365 ngày (01/12/2026 – 30/11/2027) • Dữ liệu được lưu an toàn trên trình duyệt của bạn.</p>
+            <p class="font-medium text-emerald-700">Kỷ luật tạo nên tự do tài chính ✨</p>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: CẤU HÌNH TÀI KHOẢN VIETQR -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="landmark" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Cấu Hình Tài Khoản Nhận</h3>
+                        <p class="text-xs text-slate-500">Tự động sinh mã VietQR chuẩn ngân hàng</p>
+                    </div>
+                </div>
+                <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="bank-form" onsubmit="saveBankSettings(event)" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ngân hàng thụ hưởng <span class="text-rose-500">*</span></label>
+                    <select id="bank-id" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                        <option value="">-- Chọn ngân hàng --</option>
+                        <option value="MB">MB Bank (Ngân hàng Quân Đội)</option>
+                        <option value="VCB">Vietcombank (Ngoại Thương)</option>
+                        <option value="TCB">Techcombank (Kỹ Thương)</option>
+                        <option value="BIDV">BIDV (Đầu tư & Phát triển)</option>
+                        <option value="ICB">VietinBank (Công Thương)</option>
+                        <option value="ACB">ACB (Á Châu)</option>
+                        <option value="TPB">TPBank (Tiên Phong)</option>
+                        <option value="VPB">VPBank (Việt Nam Thịnh Vượng)</option>
+                        <option value="TIMO">Timo Digital Bank (Bản Việt)</option>
+                        <option value="VIB">VIB (Quốc Tế)</option>
+                        <option value="MSB">MSB (Hàng Hải)</option>
+                        <option value="STB">Sacombank (Sài Gòn Thương Tín)</option>
+                        <option value="HDB">HDBank (Phát Triển TP.HCM)</option>
+                        <option value="OCB">OCB (Phương Đông)</option>
+                        <option value="SHB">SHB (Sài Gòn - Hà Nội)</option>
+                        <option value="CAKE">CAKE by VPBank</option>
+                        <option value="UBANK">Ubank by VPBank</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Số tài khoản <span class="text-rose-500">*</span></label>
+                    <input type="text" id="account-no" required placeholder="Nhập số tài khoản nhận tiết kiệm..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-mono">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tên chủ tài khoản (Không bắt buộc)</label>
+                    <input type="text" id="account-name" placeholder="VD: NGUYEN VAN A" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white uppercase">
+                </div>
+
+                <div class="bg-blue-50 text-blue-800 p-3 rounded-xl text-xs flex items-start gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4 shrink-0 mt-0.5 text-blue-600"></i>
+                    <span>Thông tin chỉ lưu cục bộ trên trình duyệt của bạn (localStorage) để tạo link ảnh VietQR nhanh, không gửi lên bất kỳ máy chủ nào.</span>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">
+                        Hủy
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm cursor-pointer">
+                        Lưu cấu hình
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: QUÉT MÃ VIETQR CHUYỂN KHOẢN -->
+    <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <span id="qr-modal-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Ngày 1 • 01/12/2026</span>
+                    <h3 class="font-bold text-slate-900 text-base mt-1">Quét Mã Chuyển Khoản VietQR</h3>
+                </div>
+                <button onclick="closeQRModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 flex flex-col items-center">
+                <!-- Khung hiển thị ảnh QR -->
+                <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-2xl border-2 border-emerald-100 p-2 bg-white shadow-inner flex items-center justify-center relative overflow-hidden">
+                    <div id="qr-loader" class="absolute inset-0 qr-loading flex items-center justify-center text-xs text-slate-500 font-medium">
+                        Đang tạo mã VietQR...
+                    </div>
+                    <img id="qr-image" src="" alt="Mã VietQR chuyển khoản" class="w-full h-full object-contain rounded-xl relative z-10 hidden" onload="onQRLoaded()" onerror="onQRError()">
+                </div>
+
+                <!-- Chi tiết giao dịch -->
+                <div class="w-full mt-4 bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Số tiền chuyển:</span>
+                        <span id="qr-amount-text" class="font-extrabold text-emerald-600 text-sm">1.000đ</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Ngân hàng nhận:</span>
+                        <span id="qr-bank-text" class="font-semibold text-slate-800">MB Bank - 0123456789</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-2 pt-1 border-t border-slate-200/70">
+                        <span class="text-slate-500 shrink-0">Nội dung CK:</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="qr-memo-text" class="font-mono font-semibold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">Tiet kiem ngay 1</span>
+                            <button onclick="copyQRMemo()" class="p-1 text-slate-500 hover:text-emerald-600 bg-white rounded border border-slate-200 cursor-pointer" title="Sao chép nội dung">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nút hành động -->
+                <div class="w-full grid grid-cols-2 gap-3 mt-5">
+                    <button onclick="closeQRModal()" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                        Đóng
+                    </button>
+                    <button id="qr-mark-done-btn" onclick="markCurrentQRDayDone()" class="px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Đã chuyển xong</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: XÁC NHẬN ĐẶT LẠI TIẾN ĐỘ (Thay thế confirm) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base">Đặt lại toàn bộ tiến độ?</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Hành động này sẽ xóa trạng thái đã hoàn thành của tất cả các ngày. Cấu hình ngân hàng VietQR vẫn được giữ nguyên.</p>
+            <div class="grid grid-cols-2 gap-3 mt-5">
+                <button onclick="closeResetModal()" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Hủy bỏ</button>
+                <button onclick="executeResetProgress()" class="px-4 py-2.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl cursor-pointer">Xác nhận xóa</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. KHỞI TẠO DỮ LIỆU & HẰNG SỐ
+        // ==========================================
+        const TOTAL_DAYS = 365;
+        const TOTAL_GOAL = 66795000; // Tổng từ 1.000đ đến 365.000đ
+        // Ngày 1 bắt đầu từ 01/12/2026 (tháng trong JS bắt đầu từ 0 -> 11 là tháng 12)
+        const START_DATE = new Date(2026, 11, 1, 0, 0, 0, 0);
+
+        const STORAGE_KEYS = {
+            COMPLETED: 'saving365_completed_days_v1',
+            BANK: 'saving365_bank_config_v1'
+        };
+
+        // Danh sách tên ngân hàng hiển thị
+        const BANK_NAMES = {
+            'MB': 'MB Bank',
+            'VCB': 'Vietcombank',
+            'TCB': 'Techcombank',
+            'BIDV': 'BIDV',
+            'ICB': 'VietinBank',
+            'ACB': 'ACB',
+            'TPB': 'TPBank',
+            'VPB': 'VPBank',
+            'TIMO': 'Timo Digital Bank',
+            'VIB': 'VIB',
+            'MSB': 'MSB',
+            'STB': 'Sacombank',
+            'HDB': 'HDBank',
+            'OCB': 'OCB',
+            'SHB': 'SHB',
+            'CAKE': 'CAKE by VPBank',
+            'UBANK': 'Ubank by VPBank'
+        };
+
+        // Trạng thái ứng dụng
+        let scheduleData = [];
+        let completedDays = new Set();
+        let bankConfig = null;
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let activeQRDay = null;
+        let todayDayNumber = 1; // Mặc định ngày 1 nếu hệ thống đang ở 01/12/2026
+
+        // ==========================================
+        // 2. HÀM TIỆN ÍCH ĐỊNH DẠNG
+        // ==========================================
+        function formatCurrency(amount) {
+            return amount.toLocaleString('vi-VN') + 'đ';
+        }
+
+        function formatDateVN(date) {
+            const d = String(date.getDate()).padStart(2, '0');
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const y = date.getFullYear();
+            return `${d}/${m}/${y}`;
+        }
+
+        // Loại bỏ dấu tiếng Việt cho nội dung chuyển khoản ngân hàng
+        function removeVietnameseTones(str) {
+            return str.normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+                .replace(/[^a-zA-Z0-9\s\-]/g, '');
+        }
+
+        // Hiển thị thông báo Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = type === 'success' 
+                ? 'bg-slate-900 text-white border-slate-800' 
+                : type === 'warning'
+                ? 'bg-amber-600 text-white border-amber-500'
+                : 'bg-rose-600 text-white border-rose-500';
+
+            const iconName = type === 'success' ? 'check-circle-2' : type === 'warning' ? 'alert-circle' : 'x-circle';
+
+            toast.className = `${colors} border px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==========================================
+        // 3. SINH DỮ LIỆU 365 NGÀY & TÍNH NGÀY HÔM NAY
+        // ==========================================
+        function generateSchedule() {
+            scheduleData = [];
+            const now = new Date();
+            const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+
+            // Tính số ngày chênh lệch so với 01/12/2026
+            const diffTime = todayZero.getTime() - START_DATE.getTime();
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+            if (diffDays >= 1 && diffDays <= TOTAL_DAYS) {
+                todayDayNumber = diffDays;
+            } else if (diffDays < 1) {
+                todayDayNumber = 1; // Nếu trước 01/12/2026 thì hiển thị Ngày 1
+            } else {
+                todayDayNumber = 365; // Nếu sau 30/11/2027 thì hiển thị Ngày 365
+            }
+
+            for (let i = 1; i <= TOTAL_DAYS; i++) {
+                const currentDate = new Date(START_DATE);
+                currentDate.setDate(START_DATE.getDate() + (i - 1));
+                
+                scheduleData.push({
+                    day: i,
+                    dateObj: currentDate,
+                    dateStr: formatDateVN(currentDate),
+                    month: currentDate.getMonth() + 1,
+                    year: currentDate.getFullYear(),
+                    amount: i * 1000
+                });
+            }
+        }
+
+        // ==========================================
+        // 4. QUẢN LÝ LOCALSTORAGE
+        // ==========================================
+        function loadFromStorage() {
+            try {
+                const savedCompleted = localStorage.getItem(STORAGE_KEYS.COMPLETED);
+                if (savedCompleted) {
+                    const parsed = JSON.parse(savedCompleted);
+                    if (Array.isArray(parsed)) {
+                        completedDays = new Set(parsed);
+                    }
+                }
+
+                const savedBank = localStorage.getItem(STORAGE_KEYS.BANK);
+                if (savedBank) {
+                    bankConfig = JSON.parse(savedBank);
+                }
+            } catch (e) {
+                console.error('Lỗi đọc dữ liệu localStorage:', e);
+            }
+        }
+
+        function saveCompletedToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.COMPLETED, JSON.stringify(Array.from(completedDays)));
+            } catch (e) {
+                console.error('Lỗi lưu trạng thái:', e);
+            }
+        }
+
+        // ==========================================
+        // 5. CẬP NHẬT GIAO DIỆN DASHBOARD & DANH SÁCH
+        // ==========================================
+        function updateDashboard() {
+            const todayItem = scheduleData.find(d => d.day === todayDayNumber) || scheduleData[0];
+            const isTodayDone = completedDays.has(todayItem.day);
+
+            // Cập nhật thông tin Hôm nay
+            document.getElementById('today-date-label').textContent = `Hôm nay: ${todayItem.dateStr}`;
+            document.getElementById('today-day-number').textContent = `Ngày ${todayItem.day} / 365`;
+            document.getElementById('today-amount').textContent = formatCurrency(todayItem.amount);
+
+            const statusTextEl = document.getElementById('today-status-text');
+            const btnComplete = document.getElementById('btn-complete-today');
+
+            if (isTodayDone) {
+                statusTextEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-200"></i><span class="font-semibold text-white">Tuyệt vời! Bạn đã hoàn thành tiết kiệm hôm nay.</span>`;
+                btnComplete.innerHTML = `<i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Bỏ đánh dấu hôm nay</span>`;
+                btnComplete.className = "flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-900/60 text-emerald-100 font-semibold text-sm hover:bg-emerald-900/80 border border-emerald-400/30 transition cursor-pointer";
+            } else {
+                statusTextEl.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i><span>Chưa hoàn thành giao dịch hôm nay</span>`;
+                btnComplete.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i><span>Đánh dấu hoàn thành</span>`;
+                btnComplete.className = "flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white text-emerald-800 font-bold text-sm hover:bg-emerald-50 active:scale-[0.99] transition shadow-md cursor-pointer";
+            }
+
+            // Tính toán tổng tiền đã tiết kiệm
+            let totalSaved = 0;
+            completedDays.forEach(dayNum => {
+                totalSaved += dayNum * 1000;
+            });
+
+            const completedCount = completedDays.size;
+            const percent = ((totalSaved / TOTAL_GOAL) * 100).toFixed(2);
+
+            document.getElementById('stat-saved-amount').textContent = formatCurrency(totalSaved);
+            document.getElementById('stat-completed-days').textContent = completedCount;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${Math.min(100, percent)}%`;
+
+            // Cập nhật tóm tắt ngân hàng
+            const bankSummaryEl = document.getElementById('bank-summary-text');
+            if (bankConfig && bankConfig.bankId && bankConfig.accountNo) {
+                const bankName = BANK_NAMES[bankConfig.bankId] || bankConfig.bankId;
+                const owner = bankConfig.accountName ? ` • ${bankConfig.accountName}` : '';
+                bankSummaryEl.textContent = `${bankName} — STK: ${bankConfig.accountNo}${owner}`;
+                bankSummaryEl.classList.add('text-emerald-700');
+            } else {
+                bankSummaryEl.textContent = 'Chưa cấu hình tài khoản — Nhấn "Cấu Hình VietQR" để tạo mã tự động';
+                bankSummaryEl.classList.remove('text-emerald-700');
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderDaysGrid() {
+            const gridEl = document.getElementById('days-grid');
+            const emptyEl = document.getElementById('empty-state');
+            const now = new Date();
+            const curMonth = now.getMonth() + 1;
+            const curYear = now.getFullYear();
+
+            // Lọc dữ liệu
+            const filtered = scheduleData.filter(item => {
+                const isDone = completedDays.has(item.day);
+
+                if (currentFilter === 'completed' && !isDone) return false;
+                if (currentFilter === 'uncompleted' && isDone) return false;
+                if (currentFilter === 'current_month') {
+                    // Nếu đang trong khoảng thời gian thử thách thì lọc đúng tháng/năm hiện tại, ngược lại lấy tháng 12/2026
+                    const targetMonth = (curYear === 2026 && curMonth === 12) || (curYear === 2027 && curMonth <= 11) ? curMonth : 12;
+                    const targetYear = (curYear === 2026 && curMonth === 12) || (curYear === 2027 && curMonth <= 11) ? curYear : 2026;
+                    if (item.month !== targetMonth || item.year !== targetYear) return false;
+                }
+
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.toLowerCase().trim();
+                    const matchDate = item.dateStr.toLowerCase().includes(q);
+                    const matchDay = `ngày ${item.day}`.includes(q) || String(item.day) === q;
+                    const matchAmount = String(item.amount).includes(q) || formatCurrency(item.amount).toLowerCase().includes(q);
+                    if (!matchDate && !matchDay && !matchAmount) return false;
+                }
+
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                gridEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+
+            // Render HTML tối ưu hiệu năng
+            const htmlParts = filtered.map(item => {
+                const isDone = completedDays.has(item.day);
+                const isToday = item.day === todayDayNumber;
+
+                const cardBorder = isDone 
+                    ? 'border-emerald-300 bg-emerald-50/40' 
+                    : isToday 
+                    ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-white' 
+                    : 'border-slate-200 bg-white hover:border-emerald-300';
+
+                const badgeClass = isDone
+                    ? 'bg-emerald-600 text-white'
+                    : isToday
+                    ? 'bg-amber-500 text-white'
+                    : 'bg-slate-100 text-slate-700';
+
+                const checkIcon = isDone
+                    ? `<div class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3.5 h-3.5"></i></div>`
+                    : `<div class="w-6 h-6 rounded-full border-2 border-slate-300 group-hover:border-emerald-500 transition"></div>`;
+
+                return `
+                    <div class="group rounded-2xl border p-4 transition-all duration-200 flex flex-col justify-between shadow-2xs ${cardBorder}">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${badgeClass}">
+                                    Ngày ${item.day}${isToday ? ' • Hôm nay' : ''}
+                                </span>
+                                <button onclick="toggleDayComplete(${item.day})" class="cursor-pointer focus:outline-none" title="${isDone ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu đã tiết kiệm'}">
+                                    ${checkIcon}
+                                </button>
+                            </div>
+
+                            <div class="mt-3">
+                                <p class="text-xs text-slate-500 flex items-center gap-1">
+                                    <i data-lucide="calendar" class="w-3 h-3"></i>
+                                    <span>${item.dateStr}</span>
+                                </p>
+                                <p class="text-lg font-extrabold mt-0.5 ${isDone ? 'text-emerald-700' : 'text-slate-900'}">
+                                    ${formatCurrency(item.amount)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <button onclick="toggleDayComplete(${item.day})" class="text-xs font-semibold ${isDone ? 'text-emerald-700' : 'text-slate-500 hover:text-emerald-600'} transition cursor-pointer">
+                                ${isDone ? 'Đã chuyển' : 'Tick hoàn thành'}
+                            </button>
+                            <button onclick="openQRForDay(${item.day})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white transition cursor-pointer" title="Mở mã VietQR cho ngày này">
+                                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                                <span>VietQR</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            gridEl.innerHTML = htmlParts.join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. TƯƠNG TÁC NGƯỜI DÙNG (TICK, LỌC, TÌM KIẾM)
+        // ==========================================
+        function toggleDayComplete(dayNum) {
+            if (completedDays.has(dayNum)) {
+                completedDays.delete(dayNum);
+                showToast(`Đã bỏ đánh dấu Ngày ${dayNum}`, 'warning');
+            } else {
+                completedDays.add(dayNum);
+                const amountStr = formatCurrency(dayNum * 1000);
+                showToast(`Chúc mừng! Đã hoàn thành Ngày ${dayNum} (+${amountStr})`);
+            }
+            saveCompletedToStorage();
+            updateDashboard();
+            renderDaysGrid();
+        }
+
+        function toggleTodayComplete() {
+            toggleDayComplete(todayDayNumber);
+        }
+
+        function setFilter(filterType) {
+            currentFilter = filterType;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filterType) {
+                    btn.className = 'filter-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white transition cursor-pointer';
+                } else {
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+                }
+            });
+            renderDaysGrid();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val;
+            renderDaysGrid();
+        }
+
+        function switchTab(tabName) {
+            const btnSchedule = document.getElementById('tab-btn-schedule');
+            const btnAuto = document.getElementById('tab-btn-automation');
+            const contentSchedule = document.getElementById('tab-content-schedule');
+            const contentAuto = document.getElementById('tab-content-automation');
+
+            if (tabName === 'schedule') {
+                btnSchedule.className = 'px-4 py-3 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-2 cursor-pointer transition';
+                btnAuto.className = 'px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 cursor-pointer transition';
+                contentSchedule.classList.remove('hidden');
+                contentAuto.classList.add('hidden');
+            } else {
+                btnAuto.className = 'px-4 py-3 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-2 cursor-pointer transition';
+                btnSchedule.className = 'px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 cursor-pointer transition';
+                contentAuto.classList.remove('hidden');
+                contentSchedule.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 7. CẤU HÌNH NGÂN HÀNG & TẠO MÃ VIETQR
+        // ==========================================
+        function openSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            if (bankConfig) {
+                document.getElementById('bank-id').value = bankConfig.bankId || '';
+                document.getElementById('account-no').value = bankConfig.accountNo || '';
+                document.getElementById('account-name').value = bankConfig.accountName || '';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveBankSettings(event) {
+            event.preventDefault();
+            const bankId = document.getElementById('bank-id').value.trim();
+            const accountNo = document.getElementById('account-no').value.trim().replace(/\s+/g, '');
+            const accountName = removeVietnameseTones(document.getElementById('account-name').value.trim()).toUpperCase();
+
+            if (!bankId || !accountNo) {
+                showToast('Vui lòng chọn ngân hàng và nhập số tài khoản!', 'error');
+                return;
+            }
+
+            bankConfig = { bankId, accountNo, accountName };
+            localStorage.setItem(STORAGE_KEYS.BANK, JSON.stringify(bankConfig));
+            
+            closeSettingsModal();
+            updateDashboard();
+            showToast('Đã lưu cấu hình tài khoản VietQR!');
+
+            // Nếu đang chờ mở QR cho ngày nào đó thì mở luôn
+            if (activeQRDay !== null) {
+                const pendingDay = activeQRDay;
+                activeQRDay = null;
+                openQRForDay(pendingDay);
+            }
+        }
+
+        function openQRForToday() {
+            openQRForDay(todayDayNumber);
+        }
+
+        function openQRForDay(dayNum) {
+            if (!bankConfig || !bankConfig.bankId || !bankConfig.accountNo) {
+                activeQRDay = dayNum;
+                showToast('Vui lòng nhập tài khoản ngân hàng nhận tiết kiệm trước!', 'warning');
+                openSettingsModal();
+                return;
+            }
+
+            const item = scheduleData.find(d => d.day === dayNum);
+            if (!item) return;
+
+            activeQRDay = dayNum;
+            const memo = `Tiet kiem ngay ${item.day} - ${item.dateStr}`;
+            const encodedMemo = encodeURIComponent(memo);
+            const encodedName = bankConfig.accountName ? `&accountName=${encodeURIComponent(bankConfig.accountName)}` : '';
+            
+            // API chuẩn VietQR Quick Link
+            const qrUrl = `https://img.vietqr.io/image/${bankConfig.bankId}-${bankConfig.accountNo}-compact2.png?amount=${item.amount}&addInfo=${encodedMemo}${encodedName}`;
+
+            // Cập nhật UI Modal
+            document.getElementById('qr-modal-badge').textContent = `Ngày ${item.day} • ${item.dateStr}`;
+            document.getElementById('qr-amount-text').textContent = formatCurrency(item.amount);
+            const bankName = BANK_NAMES[bankConfig.bankId] || bankConfig.bankId;
+            document.getElementById('qr-bank-text').textContent = `${bankName} - ${bankConfig.accountNo}`;
+            document.getElementById('qr-memo-text').textContent = memo;
+
+            // Trạng thái loading ảnh QR
+            const imgEl = document.getElementById('qr-image');
+            const loaderEl = document.getElementById('qr-loader');
+            imgEl.classList.add('hidden');
+            loaderEl.classList.remove('hidden');
+            loaderEl.textContent = 'Đang tạo mã VietQR...';
+            imgEl.src = qrUrl;
+
+            const modal = document.getElementById('qr-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function onQRLoaded() {
+            document.getElementById('qr-loader').classList.add('hidden');
+            document.getElementById('qr-image').classList.remove('hidden');
+        }
+
+        function onQRError() {
+            document.getElementById('qr-loader').textContent = 'Không tải được mã QR. Kiểm tra lại số tài khoản!';
+        }
+
+        function closeQRModal() {
+            const modal = document.getElementById('qr-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeQRDay = null;
+        }
+
+        function markCurrentQRDayDone() {
+            if (activeQRDay !== null) {
+                if (!completedDays.has(activeQRDay)) {
+                    toggleDayComplete(activeQRDay);
+                }
+                closeQRModal();
+            }
+        }
+
+        function copyQRMemo() {
+            const memoText = document.getElementById('qr-memo-text').textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = memoText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Đã sao chép nội dung chuyển khoản!');
+        }
+
+        // ==========================================
+        // 8. XUẤT FILE LỊCH NHẮC NHỞ (.ICS)
+        // ==========================================
+        function downloadICS() {
+            let icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//TietKiem365//VN',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'X-WR-CALNAME:Thử Thách Tiết Kiệm 365 Ngày',
+                'X-WR-TIMEZONE:Asia/Ho_Chi_Minh'
+            ];
+
+            scheduleData.forEach(item => {
+                const y = item.dateObj.getFullYear();
+                const m = String(item.dateObj.getMonth() + 1).padStart(2, '0');
+                const d = String(item.dateObj.getDate()).padStart(2, '0');
+                
+                // Nhắc lúc 20:00 đến 20:15 hàng ngày
+                const dtStart = `${y}${m}${d}T200000`;
+                const dtEnd = `${y}${m}${d}T201500`;
+                const amountFormatted = formatCurrency(item.amount);
+                const bankNote = (bankConfig && bankConfig.bankId && bankConfig.accountNo)
+                    ? `Chuyển vào ${BANK_NAMES[bankConfig.bankId] || bankConfig.bankId} - STK: ${bankConfig.accountNo}. Nội dung: Tiet kiem ngay ${item.day}`
+                    : 'Mở ứng dụng Tiết Kiệm 365 Ngày để quét mã VietQR chuyển khoản.';
+
+                icsLines.push(
+                    'BEGIN:VEVENT',
+                    `UID:saving365-day-${item.day}-2026@tietkiem365.vn`,
+                    `DTSTAMP:20261201T000000Z`,
+                    `DTSTART;TZID=Asia/Ho_Chi_Minh:${dtStart}`,
+                    `DTEND;TZID=Asia/Ho_Chi_Minh:${dtEnd}`,
+                    `SUMMARY:💰 Tiết kiệm Ngày ${item.day}/365: ${amountFormatted}`,
+                    `DESCRIPTION:Kế hoạch tiết kiệm 365 ngày (${item.dateStr}).\\nSố tiền hôm nay: ${amountFormatted}.\\n${bankNote}`,
+                    'BEGIN:VALARM',
+                    'TRIGGER:-PT0M',
+                    'ACTION:DISPLAY',
+                    `DESCRIPTION:Đến giờ tiết kiệm ${amountFormatted} cho Ngày ${item.day}!`,
+                    'END:VALARM',
+                    'END:VEVENT'
+                );
+            });
+
+            icsLines.push('END:VCALENDAR');
+
+            const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'Ke-Hoach-Tiet-Kiem-365-Ngay.ics');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Đã tải file lịch .ics! Mở file để thêm 365 nhắc nhở vào Lịch.');
+        }
+
+        // ==========================================
+        // 9. ĐẶT LẠI TIẾN ĐỘ (RESET)
+        // ==========================================
+        function confirmResetProgress() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeResetProgress() {
+            completedDays.clear();
+            saveCompletedToStorage();
+            updateDashboard();
+            renderDaysGrid();
+            closeResetModal();
+            showToast('Đã đặt lại toàn bộ tiến độ tiết kiệm.', 'warning');
+        }
+
+        // ==========================================
+        // 10. KHỞI CHẠY ỨNG DỤNG
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            generateSchedule();
+            loadFromStorage();
+            updateDashboard();
+            renderDaysGrid();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
